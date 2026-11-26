@@ -174,3 +174,5 @@ CREATE TABLE alimentos(
 
 SELECT nome, peso, preco_unitario
 FROM suplementos
+WHERE ativo = TRUE 
+  AND preco_unitario < 100.00
