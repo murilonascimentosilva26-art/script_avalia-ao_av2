@@ -7,7 +7,6 @@ CREATE TABLE usuario(
  tipo_perfil varchar(255)NOT NULL,
  fcm_toke varchar(255),
  data_cadastro timestamp
- constraint fk_usforeign key(fk_usuario) references usuario(id_usuario)
  );
 
 
@@ -52,6 +51,7 @@ CREATE TABLE usuario(
   fk_suplemento int NOT NULL,
   data_adicao timestamp,
   constraint fk_usuario foreign key(fk_usuario) references usuario(id_usuario)
+  constraint fk_suplemento foreign key(                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    fk_suplemento) references suplemento(id_suplemento)
   );
   
   INSERT INTO suplemento_favoritos (id_usuario, id_suplemento, data_adicao)
@@ -171,8 +171,11 @@ CREATE TABLE alimentos(
   fk_proteinas_g decimal (6,2)
 );
 
-
+--- consulta numero 1
 SELECT nome, peso, preco_unitario
-FROM suplementos
+FROM suplemento
+
 WHERE ativo = TRUE 
   AND preco_unitario < 100.00
+ORDER BY preco_unitario ASC;  
+
