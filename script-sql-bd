@@ -26,119 +26,162 @@ CREATE TYPE tipo_notificacao_enum AS ENUM ('LEMBRETE_REFEICAO', 'PROMOCAO', 'STA
 CREATE TYPE status_pedido_enum AS ENUM ('PENDENTE', 'PAGO', 'ENVIADO', 'ENTREGUE', 'CANCELADO');
 CREATE TYPE categoria_refeicao_enum AS ENUM ('CAFE_DA_MANHA', 'ALMOCO', 'JANTAR', 'LANCHE', 'PRE_TREINO', 'POS_TREINO');
 
-
 -- ==========================================
--- CRIAÇÃO DE TABELAS
+-- 1. TABELA: usuario
 -- ==========================================
 CREATE TABLE usuario (
     id_usuario SERIAL PRIMARY KEY,
-    nome varchar(100) NOT NULL,
-    email varchar(100) NOT NULL,
-    cpf varchar(14),
-    senha_hash varchar(255) NOT NULL,
-    data_nascimento date NOT NULL, 
-    tipo_perfil varchar(255) NOT NULL,
-    fcm_token varchar(255),
-    data_cadastro timestamp DEFAULT CURRENT_TIMESTAMP
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL,
+    senha_hash VARCHAR(255) NOT NULL,
+    data_nascimento DATE NOT NULL,
+    tipo_perfil tipo_perfil_user NOT NULL,
+    fcm_token VARCHAR(255),
+    data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uq_usuario_email UNIQUE (email)
 );
 
-CREATE TABLE endereco ( 
-    id_endereco SERIAL PRIMARY KEY,
-    fk_usuario int NOT NULL,
-    cep varchar(8) NOT NULL,
-    logradouro varchar(150) NOT NULL,
-    numero varchar(20),
-    bairro varchar(100) NOT NULL,
-    cidade varchar(100) NOT NULL,
-    estado varchar(2) NOT NULL,
-    eh_principal boolean DEFAULT false,
-    constraint fk_endereco_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario)
-);
-
-CREATE TABLE cupom_desconto (
-    id_cupom SERIAL PRIMARY KEY,
-    codigo_cupom varchar(30) NOT NULL,
-    porcentual_desconto decimal(5,2),
-    valor_desconto_fixo decimal(10,2),
-    data_validade timestamp NOT NULL
-);
-
+-- ==========================================
+-- 2. TABELA: suplemento
+-- ==========================================
 CREATE TABLE suplemento (
     id_suplemento SERIAL PRIMARY KEY,
-    nome varchar(150) NOT NULL,
-    descricao text,
-    peso_kg decimal(6,3),
-    preco_unitario decimal(10,2) NOT NULL,
-    quantidade_estoque int NOT NULL, 
-    url_imagem varchar(255),
-    ativo boolean DEFAULT true
+    nome VARCHAR(150) NOT NULL,
+    descricao TEXT,
+    peso_kg_g VARCHAR(30) NOT NULL,
+    preco_unitario DECIMAL(10,2) NOT NULL,
+    quantidade_estoque INT NOT NULL,
+    url_imagem VARCHAR(255),
+    ativo BOOLEAN DEFAULT TRUE
 );
 
-CREATE TABLE alimentos (
-    id_alimentos SERIAL PRIMARY KEY,
-    nome varchar(120) NOT NULL, 
-    porcao_padrao_gramas decimal(8,2),
-    calorias_base decimal(8,2),
-    proteinas_g decimal(6,2)
+-- ==========================================
+-- 3. TABELA: alimento
+-- ==========================================
+CREATE TABLE alimento (
+    id_alimento SERIAL PRIMARY KEY,
+    nome VARCHAR(120) NOT NULL,
+    porcao_padrao_gramas DECIMAL(8,2) NOT NULL,
+    calorias_base DECIMAL(8,2) NOT NULL,
+    proteinas_g DECIMAL(6,2),
+    carboidratos_g DECIMAL(6,2),
+    gorduras_g DECIMAL(6,2),
+    fk_usuario INT,
+
+    CONSTRAINT uq_alimento_nome UNIQUE (nome),
+    CONSTRAINT fk_alimento_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario) ON DELETE SET NULL
 );
 
+-- ==========================================
+-- 4. TABELA: cupom_desconto
+-- ==========================================
+CREATE TABLE cupom_desconto (
+    id_cupom_desconto SERIAL PRIMARY KEY,
+    codigo_cupom VARCHAR(30) NOT NULL,
+    percentual_desconto DECIMAL(5,2),
+    valor_desconto_fixo DECIMAL(10,2),
+    data_validade TIMESTAMP NOT NULL,
+    ativo BOOLEAN DEFAULT TRUE,
+
+    CONSTRAINT uq_cupom_desconto_codigo UNIQUE (codigo_cupom)
+);
+
+-- ==========================================
+-- 5. TABELA: endereco
+-- ==========================================
+CREATE TABLE endereco (
+    id_endereco SERIAL PRIMARY KEY,
+    fk_usuario INT NOT NULL,
+    cep VARCHAR(8) NOT NULL,
+    logradouro VARCHAR(150) NOT NULL,
+    numero VARCHAR(20) NOT NULL,
+    complemento VARCHAR(50),
+    bairro VARCHAR(100) NOT NULL,
+    cidade VARCHAR(100) NOT NULL,
+    estado VARCHAR(2) NOT NULL,
+    eh_principal BOOLEAN DEFAULT FALSE,
+
+    CONSTRAINT fk_endereco_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
+);
+
+-- ==========================================
+-- 6. TABELA: notificacao_push
+-- ==========================================
+CREATE TABLE notificacao_push (
+    id_notificacao_push SERIAL PRIMARY KEY,
+    fk_usuario INT NOT NULL,
+    titulo VARCHAR(100) NOT NULL,
+    mensagem TEXT NOT NULL,
+    tipo_notificacao tipo_notificacao_enum NOT NULL,
+    data_agendamento TIMESTAMP NOT NULL,
+    enviada BOOLEAN DEFAULT FALSE,
+    data_envio TIMESTAMP,
+
+    CONSTRAINT fk_notificacao_push_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
+);
+
+-- ==========================================
+-- 7. TABELA: suplemento_favorito
+-- ==========================================
+CREATE TABLE suplemento_favorito (
+    id_suplemento_favorito SERIAL PRIMARY KEY,
+    fk_usuario INT NOT NULL,
+    fk_suplemento INT NOT NULL,
+    data_adicao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_suplemento_favorito_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
+    CONSTRAINT fk_suplemento_favorito_suplemento FOREIGN KEY (fk_suplemento) REFERENCES suplemento(id_suplemento) ON DELETE CASCADE
+);
+
+-- ==========================================
+-- 8. TABELA: pedido
+-- ==========================================
 CREATE TABLE pedido (
     id_pedido SERIAL PRIMARY KEY,
-    fk_cliente int NOT NULL,
-    fk_endereco_entrega int NOT NULL,
-    fk_cupom int,
-    status_pedido varchar(255) NOT NULL, 
-    valor_subtotal decimal(10,2) NOT NULL,
-    valor_desconto decimal(10,2) DEFAULT 0.00,
-    valor_total decimal(10,2) NOT NULL,
-    data_pedido timestamp DEFAULT CURRENT_TIMESTAMP,
-    constraint fk_pedido_cliente FOREIGN KEY (fk_cliente) REFERENCES usuario(id_usuario),
-    constraint fk_pedido_endereco FOREIGN KEY (fk_endereco_entrega) REFERENCES endereco(id_endereco),
-    constraint fk_pedido_cupom FOREIGN KEY (fk_cupom) REFERENCES cupom_desconto(id_cupom)
+    fk_usuario INT NOT NULL,
+    fk_endereco INT NOT NULL,
+    fk_cupom_desconto INT,
+    status_pedido status_pedido_enum NOT NULL,
+    valor_subtotal DECIMAL(10,2) NOT NULL,
+    valor_desconto DECIMAL(10,2) DEFAULT 0.00,
+    valor_total DECIMAL(10,2) NOT NULL,
+    data_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_pedido_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
+    CONSTRAINT fk_pedido_endereco FOREIGN KEY (fk_endereco) REFERENCES endereco(id_endereco) ON DELETE CASCADE,
+    CONSTRAINT fk_pedido_cupom_desconto FOREIGN KEY (fk_cupom_desconto) REFERENCES cupom_desconto(id_cupom_desconto) ON DELETE SET NULL
 );
 
+-- ==========================================
+-- 9. TABELA: item_pedido
+-- ==========================================
 CREATE TABLE item_pedido (
     id_item_pedido SERIAL PRIMARY KEY,
-    fk_pedido int NOT NULL,
-    fk_suplemento int NOT NULL,
-    quantidade int NOT NULL,
-    preco_unitario decimal(10,2) NOT NULL,
-    CONSTRAINT fk_item_pedido FOREIGN KEY (fk_pedido) REFERENCES pedido(id_pedido),
-    CONSTRAINT fk_item_suplemento FOREIGN KEY (fk_suplemento) REFERENCES suplemento(id_suplemento)
+    fk_pedido INT NOT NULL,
+    fk_suplemento INT NOT NULL,
+    quantidade INT NOT NULL,
+    preco_unitario DECIMAL(10,2) NOT NULL,
+
+    CONSTRAINT fk_item_pedido_pedido FOREIGN KEY (fk_pedido) REFERENCES pedido(id_pedido) ON DELETE CASCADE,
+    CONSTRAINT fk_item_pedido_suplemento FOREIGN KEY (fk_suplemento) REFERENCES suplemento(id_suplemento) ON DELETE CASCADE
 );
 
-CREATE TABLE suplemento_favorito (
-    id_favorito SERIAL PRIMARY KEY,
-    fk_usuario int NOT NULL,
-    fk_suplemento int NOT NULL,
-    data_adicao timestamp DEFAULT CURRENT_TIMESTAMP,
-    constraint fk_fav_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario),
-    constraint fk_fav_suplemento FOREIGN KEY (fk_suplemento) REFERENCES suplemento(id_suplemento)
-);
-
+-- ==========================================
+-- 10. TABELA: diario_alimentar
+-- ==========================================
 CREATE TABLE diario_alimentar (
-    id_registro SERIAL PRIMARY KEY,
-    fk_usuario int NOT NULL,
-    fk_alimento int NOT NULL,
-    categoria_refeicao varchar(255) NOT NULL,
-    quantidade_gramas decimal(8,2) NOT NULL, 
-    calorias_calculadas decimal(8,2) NOT NULL,
-    data_registro date NOT NULL,
-    data_sincronizacao timestamp,
-    constraint fk_diario_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario),
-    constraint fk_diario_alimento FOREIGN KEY (fk_alimento) REFERENCES alimentos(id_alimentos)
-);
+    id_diario_alimentar SERIAL PRIMARY KEY,
+    fk_usuario INT NOT NULL,
+    fk_alimento INT NOT NULL,
+    categoria_refeicao categoria_refeicao_enum NOT NULL,
+    quantidade_gramas DECIMAL(8,2) NOT NULL,
+    calorias_calculadas DECIMAL(8,2) NOT NULL,
+    data_registro DATE NOT NULL,
+    data_sincronizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-CREATE TABLE notificacao_push (
-    id_notificacao SERIAL PRIMARY KEY,
-    fk_usuario int NOT NULL,
-    titulo varchar(100) NOT NULL,
-    mensagem text NOT NULL,
-    tipo_notificacao varchar(100) NOT NULL,
-    data_agendamento timestamp NOT NULL,
-    enviada boolean DEFAULT false,
-    data_envio timestamp,
-    constraint fk_notif_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario)
+    CONSTRAINT fk_diario_alimentar_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
+    CONSTRAINT fk_diario_alimentar_alimento FOREIGN KEY (fk_alimento) REFERENCES alimento(id_alimento) ON DELETE CASCADE
 );
 
 
@@ -275,6 +318,11 @@ INSERT INTO diario_alimentar (fk_usuario, fk_alimento, categoria_refeicao, quant
 (7, 8, 'ALMOCO', 120.00, 91.20, CURRENT_DATE),
 (9, 9, 'LANCHE', 30.00, 180.00, CURRENT_DATE),
 (10, 10, 'CAFE_DA_MANHA', 170.00, 75.00, CURRENT_DATE);
+
+
+-- ==========================================
+-- 11. CONSULTAS DE VALIDAÇÃO (TESTE RÁPIDO)
+-- ==========================================
 
 -- 1. Testar tabela usuario
 SELECT * FROM usuario;
