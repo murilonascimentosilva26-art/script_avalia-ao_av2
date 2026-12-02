@@ -1,4 +1,35 @@
+-- ==========================================
+-- 0. REMOÇÃO DE TABELAS EXISTENTES (CASO NECESSÁRIO)
+-- ==========================================
+DROP TABLE IF EXISTS diario_alimentar CASCADE;
+DROP TABLE IF EXISTS item_pedido CASCADE;
+DROP TABLE IF EXISTS pedido CASCADE;
+DROP TABLE IF EXISTS suplemento_favorito CASCADE;
+DROP TABLE IF EXISTS notificacao_push CASCADE;
+DROP TABLE IF EXISTS endereco CASCADE;
+DROP TABLE IF EXISTS cupom_desconto CASCADE;
+DROP TABLE IF EXISTS alimento CASCADE;
+DROP TABLE IF EXISTS suplemento CASCADE;
+DROP TABLE IF EXISTS usuario CASCADE;
 
+-- Remoção dos ENUMs caso já existam
+DROP TYPE IF EXISTS categoria_refeicao_enum;
+DROP TYPE IF EXISTS status_pedido_enum;
+DROP TYPE IF EXISTS tipo_notificacao_enum;
+DROP TYPE IF EXISTS tipo_perfil_user;
+
+-- ==========================================
+-- CRIAÇÃO DOS TIPOS ENUM
+-- ==========================================
+CREATE TYPE tipo_perfil_user AS ENUM ('CLIENTE', 'ADMIN');
+CREATE TYPE tipo_notificacao_enum AS ENUM ('LEMBRETE_REFEICAO', 'PROMOCAO', 'STATUS_PEDIDO', 'META_ATINGIDA');
+CREATE TYPE status_pedido_enum AS ENUM ('PENDENTE', 'PAGO', 'ENVIADO', 'ENTREGUE', 'CANCELADO');
+CREATE TYPE categoria_refeicao_enum AS ENUM ('CAFE_DA_MANHA', 'ALMOCO', 'JANTAR', 'LANCHE', 'PRE_TREINO', 'POS_TREINO');
+
+
+-- ==========================================
+-- CRIAÇÃO DE TABELAS
+-- ==========================================
 CREATE TABLE usuario (
     id_usuario SERIAL PRIMARY KEY,
     nome varchar(100) NOT NULL,
