@@ -1,181 +1,194 @@
-CREATE TABLE usuario(
- id_usuario SERIAL PRIMARY KEY,
- nome varchar(100) NOT NULL,
- email varchar(100) NOT NULL,
- senha_hash varchar(255) NOT NULL,
- data_nascimento (date) NOT NULL,
- tipo_perfil varchar(255)NOT NULL,
- fcm_toke varchar(255),
- data_cadastro timestamp
- );
+CREATE TABLE usuario (
+    id_usuario SERIAL PRIMARY KEY,
+    nome varchar(100) NOT NULL,
+    email varchar(100) NOT NULL,
+    cpf varchar(14),
+    senha_hash varchar(255) NOT NULL,
+    data_nascimento date NOT NULL, 
+    tipo_perfil varchar(255) NOT NULL,
+    fcm_token varchar(255),
+    data_cadastro timestamp DEFAULT CURRENT_TIMESTAMP
+);
 
+CREATE TABLE endereco ( 
+    id_endereco SERIAL PRIMARY KEY,
+    fk_usuario int NOT NULL,
+    cep varchar(8) NOT NULL,
+    logradouro varchar(150) NOT NULL,
+    numero varchar(20),
+    bairro varchar(100) NOT NULL,
+    cidade varchar(100) NOT NULL,
+    estado varchar(2) NOT NULL,
+    eh_principal boolean DEFAULT false,
+    constraint fk_endereco_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario)
+);
 
- SELECT * FROM usuario;
-
-
-  INSERT INTO usuario (nome,email,cpf) VALUES ('murilo', 'murilo.nascimento.silva26@escola.pr.gov.br', '6766777667');
-
-  CREATE TABLE pedido(
- id_pedido SERIAL PRIMARY KEY,
- fk_cliente int NOT NULL,
- fk_endereco_entrega int NOT NULL,
- fk_cupom int,
- status_pedido status_pedido_enum varchar(255) NOT NULL,
- valor_subtotal decimal(10,2) not null,
- valor_desconto decimal(10,2),
- valor_total decimal(10,2),
- data_pedido timestamp
- );
-
-
- SELECT * FROM pedido;
-
-
- INSERT INTO pedido (endereco,cliente) VALUES ('murilo', 'murilo.nascimento.silva26@escola.pr.gov.br');
-
- CREATE TABLE item_pedido(
-  id_item_pedido SERIAL PRIMARY KEY,
-  fk_pedido int not null,
-  fk_suplemento int not null,
-  quantidade int not null,
-  preco_unitario decimal (10,2) not null
-  );
-
-  SELECT * FROM item_pedido;
-
-  DROP TABLE suplemento_favorito;
-
-  CREATE TABLE suplemento_favorito(
-  id_favorito SERIAL PRIMARY KEY,
-  fk_usuario int NOT NULL,
-  fk_suplemento int NOT NULL,
-  data_adicao timestamp,
-  constraint fk_usuario foreign key(fk_usuario) references usuario(id_usuario)
-  constraint fk_suplemento foreign key(                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    fk_suplemento) references suplemento(id_suplemento)
-  );
-  
-  INSERT INTO suplemento_favoritos (id_usuario, id_suplemento, data_adicao)
-  VALUES (1, 1, '2026-10-16 10:45:00');
-
-  INSERT INTO suplemento_favoritos (id_usuario, id_suplemento, data_adicao)
-  VALUES (1, 2, '2026-10-16 10:46:22');
-
-  INSERT INTO suplemento_favoritos (id_usuario, id_suplemento, data_adicao)
-  VALUES (1, 3, '2026-10-16 11:00:15');
-
-  SELECT * FROM suplemento_favorito
-
- CREATE TABLE id_endereco(
-  id_endereco SERIAL PRIMARY KEY,
-   fk_usuario int not null,
-  cep varchar (8) not null,
-  logradouro varchar (150) not null,
-  numero varchar (20),
-  bairro varchar (100) not null,
-  cidade varchar (100) not null,
-  estado varchar(2) not null,
-  eh_principal boolean
-  );
-
-    SELECT * FROM id_endereco;
-    
-  CREATE TABLE cupom_desconto(
+CREATE TABLE cupom_desconto (
     id_cupom SERIAL PRIMARY KEY,
-    codigo_cupom varchar(30) not null,
+    codigo_cupom varchar(30) NOT NULL,
     porcentual_desconto decimal(5,2),
     valor_desconto_fixo decimal(10,2),
-    data_validade timestamp not null
-  );
-   INSERT INTO cupom_desconto (codigo_cupom, porcentual_desconto, valor_desconto_fixo, data_validade)
-  VALUES ('BEMVINDO10', 10.00, NULL, '2027-12-31 23:59:59');
-
-  INSERT INTO cupom_desconto (codigo_cupom, porcentual_desconto, valor_desconto_fixo, data_validade)
-  VALUES ('FRETEGRATIS', NULL, 15.00, '2027-06-30 12:00:00');
-
-  INSERT INTO cupom_desconto (codigo_cupom, porcentual_desconto, valor_desconto_fixo, data_validade)
-  VALUES ('FITNESS20', 20.00, NULL, '2027-03-15 00:00:00');
-
-  SELECT * FROM cupom_desconto;
-
-CREATE TABLE diario_alimentar(
-  id_registro SERIAL PRIMARY KEY,
-  fk_usuario int not null,
-  fk_alimento int not null,
-  categoria_refeicao varchar(255) not null,
-  quantidad_gramas decimal(8,2) not null,
-  calorias_calculadas decimal(8,2) not null,
-  data_registro date not null,
-  data_sincronizacao timestamp
-);
-  INSERT INTO diario_alimentar (id_usuario, id_alimento, categoria_refeicao, quantidade_gramas, calorias_calculadas, data_registro, data_sincronizacao) 
-  VALUES (1, 10, 'Café da Manhã', 150.00, 350.50, '2026-10-16', '2026-10-16 08:30:00'); 
-
-  INSERT INTO diario_alimentar (id_usuario, id_alimento, categoria_refeicao, quantidad_gramas, calorias_calculadas, data_registro, data_sincronizacao) 
-  VALUES (1, 11, 'Almoço', 350.00, 620.00, '2026-10-16', '2026-10-16 13:00:00'); 
-
-  INSERT INTO diario_alimentar (id_usuario, id_alimento, categoria_refeicao, quantidad_gramas, calorias_calculadas, data_registro, data_sincronizacao)
-  VALUES (1, 12, 'Lanche', 50.00, 120.00, '2026-10-15', NULL); 
- 
- SELECT * FROM diario_alimentar;
-
-CREATE TABLE suplemento(
-  id_suplemento SERIAL PRIMARY KEY,
-  nome varchar(150),
-  descricao text,
-  peso_kg varchar(30),
-  preco_unitario decimal(10,2),
-  quantidade_estoque int
-  url_imagem varchar(255),
-  ativo boolean
-);
-  INSERT INTO suplemento (nome, descricao, peso_kg, preco_unitario, quantidade_estoque, url_imagem, ativo) 
-  VALUES ('Whey Protein', 'Suplemento proteico de alta absorção para ganho de massa muscular.', 0.9, 189, 50,);
-
-  INSERT INTO suplemento (nome, descricao, peso_kg, preco_unitario, quantidade_estoque, url_imagem, ativo) 
-  VALUES ('Creatina Monohidratada Pura', 'auxilia no aumento de força, potência e resistência física durante os treinos.', 0.300, 85, 120,);
-
-  INSERT INTO suplemento (nome, descricao, peso_kg, preco_unitario, quantidade_estoque, url_imagem, ativo) 
-  VALUES ('BCAA Cápsulas', 'Aminoácidos de cadeia ramificada que auxiliam na recuperação muscular pós-treino.', 0.150, 59, 0,);
-
-  SELECT * FROM suplemento;
-  
-CREATE TABLE public.notificacao_push (
-  id_notificacao int not null,
-  fk_usuario int not null,
-  titulo varchar(100) not null,
-  mensagem text not null,
-  tipo_notificacao varchar(100) not null,
-  data_agendamento timestamp not null,
-  enviada boolean null,
-  data_envio timestamp null,
-  constraint notificacao_push_pkey primary key (id_notificacao)
-);
-  INSERT INTO public.notificacao_push (id_notificacao, id_usuario, titulo, mensagem, tipo_notificacao, data_agendamento, enviada, data_envio) VALUES (
-    1, 101, 'Desconto Imperdível!', 'Use o cupom APP20 e ganhe 20% de desconto na sua próxima compra.', 'promocional', '2026-10-23 09:00:00', true, '2026-10-23 09:01:15'
-);
-  INSERT INTO public.notificacao_push (
-    id_notificacao, id_usuario, titulo, mensagem, tipo_notificacao, data_agendamento, enviada, data_envio
-) VALUES (
-    2, 102, 'Lembrete de Aula', 'Sua mentoria de SQL começa em 15 minutos. Não se atrase!', 'alerta', '2026-10-24 14:45:00', null, null
-);
-  INSERT INTO public.notificacao_push (
-    id_notificacao, id_usuario, titulo, mensagem, tipo_notificacao, data_agendamento, enviada, data_envio
-) VALUES (
-    3, 103, 'Nova mensagem recebida', 'Você recebeu uma nova mensagem de João no seu chat.', 'atualizacao', '2026-10-23 10:30:00', true, '2026-10-23 10:30:05'
-);
-CREATE TABLE alimentos(
-  id_alimentos SERIAL PRIMARY KEY,
-  fk_nome varchar(120),
-  fk_porcao_padrao_gramas decimal(8,2),
-  fk_calorias_base decimal(8,2),
-  fk_proteinas_g decimal (6,2)
+    data_validade timestamp NOT NULL
 );
 
---- consulta numero 1
-SELECT nome, peso, preco_unitario
-FROM suplemento
+CREATE TABLE suplemento (
+    id_suplemento SERIAL PRIMARY KEY,
+    nome varchar(150) NOT NULL,
+    descricao text,
+    peso_kg decimal(6,3),
+    preco_unitario decimal(10,2) NOT NULL,
+    quantidade_estoque int NOT NULL, 
+    url_imagem varchar(255),
+    ativo boolean DEFAULT true
+);
 
-WHERE ativo = TRUE 
-  AND preco_unitario < 100.00
-ORDER BY preco_unitario ASC;  
+CREATE TABLE alimentos (
+    id_alimentos SERIAL PRIMARY KEY,
+    nome varchar(120) NOT NULL, 
+    porcao_padrao_gramas decimal(8,2),
+    calorias_base decimal(8,2),
+    proteinas_g decimal(6,2)
+);
 
+CREATE TABLE pedido (
+    id_pedido SERIAL PRIMARY KEY,
+    fk_cliente int NOT NULL,
+    fk_endereco_entrega int NOT NULL,
+    fk_cupom int,
+    status_pedido varchar(255) NOT NULL, 
+    valor_subtotal decimal(10,2) NOT NULL,
+    valor_desconto decimal(10,2) DEFAULT 0.00,
+    valor_total decimal(10,2) NOT NULL,
+    data_pedido timestamp DEFAULT CURRENT_TIMESTAMP,
+    constraint fk_pedido_cliente FOREIGN KEY (fk_cliente) REFERENCES usuario(id_usuario),
+    constraint fk_pedido_endereco FOREIGN KEY (fk_endereco_entrega) REFERENCES endereco(id_endereco),
+    constraint fk_pedido_cupom FOREIGN KEY (fk_cupom) REFERENCES cupom_desconto(id_cupom)
+);
+
+CREATE TABLE item_pedido (
+    id_item_pedido SERIAL PRIMARY KEY,
+    fk_pedido int NOT NULL,
+    fk_suplemento int NOT NULL,
+    quantidade int NOT NULL,
+    preco_unitario decimal(10,2) NOT NULL,
+    CONSTRAINT fk_item_pedido FOREIGN KEY (fk_pedido) REFERENCES pedido(id_pedido),
+    CONSTRAINT fk_item_suplemento FOREIGN KEY (fk_suplemento) REFERENCES suplemento(id_suplemento)
+);
+
+CREATE TABLE suplemento_favorito (
+    id_favorito SERIAL PRIMARY KEY,
+    fk_usuario int NOT NULL,
+    fk_suplemento int NOT NULL,
+    data_adicao timestamp DEFAULT CURRENT_TIMESTAMP,
+    constraint fk_fav_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario),
+    constraint fk_fav_suplemento FOREIGN KEY (fk_suplemento) REFERENCES suplemento(id_suplemento)
+);
+
+CREATE TABLE diario_alimentar (
+    id_registro SERIAL PRIMARY KEY,
+    fk_usuario int NOT NULL,
+    fk_alimento int NOT NULL,
+    categoria_refeicao varchar(255) NOT NULL,
+    quantidade_gramas decimal(8,2) NOT NULL, 
+    calorias_calculadas decimal(8,2) NOT NULL,
+    data_registro date NOT NULL,
+    data_sincronizacao timestamp,
+    constraint fk_diario_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario),
+    constraint fk_diario_alimento FOREIGN KEY (fk_alimento) REFERENCES alimentos(id_alimentos)
+);
+
+CREATE TABLE notificacao_push (
+    id_notificacao SERIAL PRIMARY KEY,
+    fk_usuario int NOT NULL,
+    titulo varchar(100) NOT NULL,
+    mensagem text NOT NULL,
+    tipo_notificacao varchar(100) NOT NULL,
+    data_agendamento timestamp NOT NULL,
+    enviada boolean DEFAULT false,
+    data_envio timestamp,
+    constraint fk_notif_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id_usuario)
+);
+
+
+INSERT INTO usuario (nome, email, cpf, senha_hash, data_nascimento, tipo_perfil) 
+VALUES ('Murilo', 'murilo.nascimento.silva26@escola.pr.gov.br', '6766777667', 'hash_senha_123', '2005-05-10', 'cliente');
+
+-- Endereço para o usuário 1
+INSERT INTO endereco (fk_usuario, cep, logradouro, numero, bairro, cidade, estado, eh_principal)
+VALUES (1, '85800000', 'Rua das Flores', '123', 'Centro', 'Cascavel', 'PR', true);
+
+-- Cupons
+INSERT INTO cupom_desconto (codigo_cupom, porcentual_desconto, valor_desconto_fixo, data_validade) VALUES 
+('BEMVINDO10', 10.00, NULL, '2027-12-31 23:59:59'),
+('FRETEGRATIS', NULL, 15.00, '2027-06-30 12:00:00'),
+('FITNESS20', 20.00, NULL, '2027-03-15 00:00:00');
+
+
+INSERT INTO suplemento (nome, descricao, peso_kg, preco_unitario, quantidade_estoque, url_imagem, ativo) VALUES 
+('Whey Protein', 'Suplemento proteico de alta absorção para ganho de massa muscular.', 0.900, 189.00, 50, 'https://exemplo.com', true),
+('Creatina Monohidratada Pura', 'Auxilia no aumento de força, potência e resistência física durante os treinos.', 0.300, 85.00, 120, 'https://exemplo.com', true),
+('BCAA Cápsulas', 'Aminoácidos de cadeia ramificada que auxiliam na recuperação muscular pós-treino.', 0.150, 59.00, 0, 'https://exemplo.com', true);
+
+
+INSERT INTO alimentos (nome, porcao_padrao_gramas, calorias_base, proteinas_g) VALUES
+('Aveia em Flocos', 100.00, 350.50, 14.00),
+('Peito de Frango Grelhado', 100.00, 165.00, 31.00),
+('Banana Prata', 100.00, 98.00, 1.30);
+
+
+INSERT INTO suplemento_favorito (fk_usuario, fk_suplemento, data_adicao) VALUES 
+(1, 1, '2026-10-16 10:45:00'),
+(1, 2, '2026-10-16 10:46:22'),
+(1, 3, '2026-10-16 11:00:15');
+
+
+INSERT INTO diario_alimentar (fk_usuario, fk_alimento, categoria_refeicao, quantidade_gramas, calorias_calculadas, data_registro, data_sincronizacao) VALUES 
+(1, 1, 'Café da Manhã', 150.00, 350.50, '2026-10-16', '2026-10-16 08:30:00'),
+(1, 2, 'Almoço', 350.00, 620.00, '2026-10-16', '2026-10-16 13:00:00'),
+(1, 3, 'Lanche', 50.00, 120.00, '2026-10-15', NULL);
+
+
+INSERT INTO pedido (fk_cliente, fk_endereco_entrega, fk_cupom, status_pedido, valor_subtotal, valor_desconto, valor_total)
+VALUES (1, 1, 1, 'Entregue', 274.00, 27.40, 246.60);
+
+
+INSERT INTO notificacao_push (fk_usuario, titulo, mensagem, tipo_notificacao, data_agendamento, enviada, data_envio) VALUES 
+(1, 'Desconto Imperdível!', 'Use o cupom APP20 e ganhe 20% de desconto na sua próxima compra.', 'promocional', '2026-10-23 09:00:00', true, '2026-10-23 09:01:15'),
+(1, 'Lembrete de Aula', 'Sua mentoria de SQL começa em 15 minutos. Não se atrase!', 'alerta', '2026-10-24 14:45:00', false, NULL),
+(1, 'Nova mensagem recebida', 'Você recebeu uma nova mensagem de João no seu chat.', 'atualizacao', '2026-10-23 10:30:00', true, '2026-10-23 10:30:05');
+
+
+-- Consulta 1:
+SELECT 
+    nome, 
+    peso_kg, 
+    preco_unitario 
+FROM suplemento 
+WHERE ativo = TRUE AND preco_unitario < 100.00 
+ORDER BY preco_unitario ASC;
+
+-- Consulta 2:
+SELECT 
+    p.id_pedido, 
+    u.nome AS nome_cliente, 
+    e.cidade AS cidade_entrega, 
+    p.valor_total 
+FROM pedido p
+JOIN usuario u ON p.fk_cliente = u.id_usuario 
+JOIN endereco e ON p.fk_endereco_entrega = e.id_endereco 
+WHERE p.status_pedido = 'Entregue' 
+ORDER BY p.valor_total DESC;
+
+-- Consulta 3:
+SELECT 
+    p.id_pedido AS identificador_pedido,
+    u.nome AS nome_cliente,
+    s.nome AS nome_suplemento,
+    ip.quantidade AS quantidade_comprada,
+    ip.preco_unitario
+FROM item_pedido ip
+JOIN pedido p ON ip.fk_pedido = p.id_pedido
+JOIN usuario u ON p.fk_cliente = u.id_usuario
+JOIN suplemento s ON ip.fk_suplemento = s.id_suplemento
+WHERE ip.preco_unitario > 100.00
+ORDER BY ip.preco_unitario DESC;
