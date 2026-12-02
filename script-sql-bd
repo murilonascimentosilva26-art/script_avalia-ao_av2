@@ -307,7 +307,7 @@ SELECT * FROM item_pedido;
 SELECT * FROM diario_alimentar;
 
 
--- Consulta 1:Liste o nome, o peso e o preço unitário de todos os suplementos ativos (ativo =
+-- QUESTÃO 01: Liste o nome, o peso e o preço unitário de todos os suplementos ativos (ativo =
 TRUE) que custam menos de R$ 100,00, ordenando o resultado do menor para o maior preço
 unitário.
 
@@ -319,7 +319,7 @@ FROM suplemento
 WHERE ativo = TRUE AND preco_unitario < 100.00 
 ORDER BY preco_unitario ASC;
 
--- Consulta 2:Liste o identificador do pedido, o nome do cliente, a cidade de entrega e o valor
+-- QUESTÃO 09: Liste o identificador do pedido, o nome do cliente, a cidade de entrega e o valor
 total de todos os pedidos que já foram entregues, ordenados do maior para o menor valor
 total.
 
@@ -334,7 +334,7 @@ JOIN endereco e ON p.fk_endereco_entrega = e.id_endereco
 WHERE p.status_pedido = 'Entregue' 
 ORDER BY p.valor_total DESC;
 
--- Consulta 3:Exiba o identificador do pedido, o nome do cliente, o nome do suplemento, a
+-- QUESTÃO 09: Exiba o identificador do pedido, o nome do cliente, o nome do suplemento, a
 quantidade comprada e o preço unitário de todos os itens de pedido cujo preço unitário seja
 maior que R$ 100,00, ordenados do maior para o menor preço unitário.
 
