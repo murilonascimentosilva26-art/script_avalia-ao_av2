@@ -374,7 +374,7 @@ SELECT
 FROM pedido p 
 JOIN usuario u ON p.fk_endereco = u.id_usuario
 JOIN endereco e ON p.fk_endereco= e.id_endereco 
-WHERE p.status_pedido = 'Entregue' 
+WHERE p.status_pedido = 'ENTREGUE' 
 ORDER BY p.valor_total DESC;
 
 -- QUESTÃO 09: 
