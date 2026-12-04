@@ -355,10 +355,7 @@ SELECT * FROM item_pedido;
 SELECT * FROM diario_alimentar;
 
 
--- QUESTÃO 01: Liste o nome, o peso e o preço unitário de todos os suplementos ativos (ativo =
-TRUE) que custam menos de R$ 100,00, ordenando o resultado do menor para o maior preço
-unitário.
-
+-- QUESTÃO 01:
 SELECT 
     nome, 
     peso_kg, 
@@ -367,9 +364,7 @@ FROM suplemento
 WHERE ativo = TRUE AND preco_unitario < 100.00 
 ORDER BY preco_unitario ASC;
 
--- QUESTÃO 09: Liste o identificador do pedido, o nome do cliente, a cidade de entrega e o valor
-total de todos os pedidos que já foram entregues, ordenados do maior para o menor valor
-total.
+-- QUESTÃO 09:
 
 SELECT 
     p.id_pedido, 
@@ -377,14 +372,12 @@ SELECT
     e.cidade AS cidade_entrega, 
     p.valor_total 
 FROM pedido p
-JOIN usuario u ON p.fk_cliente = u.id_usuario 
+JOIN usuario u ON p.fk_ = u.id_usuario 
 JOIN endereco e ON p.fk_endereco_entrega = e.id_endereco 
 WHERE p.status_pedido = 'Entregue' 
 ORDER BY p.valor_total DESC;
 
--- QUESTÃO 09: Exiba o identificador do pedido, o nome do cliente, o nome do suplemento, a
-quantidade comprada e o preço unitário de todos os itens de pedido cujo preço unitário seja
-maior que R$ 100,00, ordenados do maior para o menor preço unitário.
+-- QUESTÃO 09: 
 
 SELECT 
     p.id_pedido AS identificador_pedido,
@@ -394,7 +387,7 @@ SELECT
     ip.preco_unitario
 FROM item_pedido ip
 JOIN pedido p ON ip.fk_pedido = p.id_pedido
-JOIN usuario u ON p.fk_cliente = u.id_usuario
+JOIN usuario u ON p.fk_endereco = u.id_usuario
 JOIN suplemento s ON ip.fk_suplemento = s.id_suplemento
 WHERE ip.preco_unitario > 100.00
 ORDER BY ip.preco_unitario DESC;
