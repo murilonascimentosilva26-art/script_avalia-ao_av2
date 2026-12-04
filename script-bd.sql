@@ -358,7 +358,7 @@ SELECT * FROM diario_alimentar;
 -- QUESTÃO 01:
 SELECT 
     nome, 
-    peso_kg, 
+    peso_kg_g, 
     preco_unitario 
 FROM suplemento 
 WHERE ativo = TRUE AND preco_unitario < 100.00 
