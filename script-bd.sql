@@ -364,16 +364,16 @@ FROM suplemento
 WHERE ativo = TRUE AND preco_unitario < 100.00 
 ORDER BY preco_unitario ASC;
 
--- QUESTÃO 09:
+-- QUESTÃO 07:
 
 SELECT 
     p.id_pedido, 
     u.nome AS nome_cliente, 
     e.cidade AS cidade_entrega, 
     p.valor_total 
-FROM pedido p
-JOIN usuario u ON p.fk_ = u.id_usuario 
-JOIN endereco e ON p.fk_endereco_entrega = e.id_endereco 
+FROM pedido p 
+JOIN usuario u ON p.fk_endereco = u.id_usuario
+JOIN endereco e ON p.fk_endereco= e.id_endereco 
 WHERE p.status_pedido = 'Entregue' 
 ORDER BY p.valor_total DESC;
 
